@@ -1,0 +1,32 @@
+fechs: tarda un poco en ir al sevidor y volver el .then es la herramienta que espera a que el fechs termine y dice (ok, ya terminaste entonces has esto ahora) 
+   
+QUE ES POST: es un metodo http usado para crear datos enviar informacion desde el cliente al baken, enviar json, formularios, archivos, etc.
+cuando creas un nuevo activo en tu app estas usando POST 
+
+QUE ENVIA POST : 
+Envia un Body(cuerpo) que contine la informacion que quieres guardar 
+
+QUE HACE FLASK CON ESE Body= Resive la peticion y te da acceso a ella usado un objeto (REQUEST/PEDIDO) que representa todo lo que el cliente envio como lees ese REQUEST con ese body 
+
+@app.route("/Activos", methods= ["POST"]) === decorador de FLASK que asocia la funcion crear activos con url activos es decir que esa funcion solo debe ejecutarse cuando se recive una solicitud POST
+
+def crear_activos (): === define la funcion de python que se ejecuta cunado se accede a la ruta 
+
+Data === recupera los datos es decir los nuevos activos que el cliente envio en el cuerpo de  la solicitud
+
+with conn.cursor() as cursor : crear un cursor apartir de la conexion el cursor es el objeto que se utiliza para ejecutar comnados sql el bloque with asegura que el cursor se sierre atomaticamente despues  
+
+(%s , %s, %s) === son plase holders / marcadores de posicion que se remplazaran de forma segura con los valores de las variables 
+
+cursor.execute(sql,(data["nombreActivos"], data["ubicacion"], data["estado"])) === ejecuta la consulta sql ya creada, los valores se pasan como una dupla 
+
+conn.commit() === permite guardar los cambios en el sql de forma permante 
+
+conn.close() === sierra la conexion a base de datos  
+
+REGLAS PARA GESTIONAR NUESTRO PROYECTO CON GIT Y GITHUB === 
+1 Nunca toques cambios directamente en main, main es la version principal. es la version que esta en produccion 
+2 el ciclo de vida profesional(the workflow)
+cada vez que vayas a hacer algo (arreglar un bug, crear un boton cmabiar un color, siegue estos 5 pasos )
+
+1. Pazo Sincronizacion (Star fresh) antes de empezar, asegurate de estar en main y tener lo ultimo.
