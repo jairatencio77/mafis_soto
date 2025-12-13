@@ -4,81 +4,91 @@ export default function Activos() {
   const [datos, setDatos] = useState([]);
   const [mostrarForm, setMostrarForm] = useState(false);
   const [form, setForm] = useState({
+    id: null,
     nombreActivo: "",
     ubicacion: "",
     estado: "Activo",
   });
 
+  // Cargar datos iniciales
   useEffect(() => {
-    fetchDatos();
-  }, []);
-
-  const fetchDatos = () => {
     fetch("http://localhost:5000/Activos")
       .then((res) => res.json())
-      .then((data) => setDatos(data));
+      .then((data) => setDatos(data))
+      .catch((err) => console.error("ERROR FETCH:", err));
+  }, []);
+
+  // Crear un nuevo activo
+  const nuevo = () => {
+    setForm({ id: null, nombreActivo: "", ubicacion: "", estado: "Activo" });
+    setMostrarForm(true);
   };
 
-  const crear = async () => {
-    if (!form.nombreActivo || !form.ubicacion)
-      return alert("Completa los campos");
+  // Editar un activo existente
+  const editar = (activo) => {
+    setForm({ ...activo });
+    setMostrarForm(true);
+  };
 
-    const res = await fetch("http://localhost:5000/Activos", {
-      method: "POST",
+  // Guardar cambios o crear nuevo
+  const guardar = async () => {
+    if (!form.nombreActivo || !form.ubicacion) return alert("Completa los campos");
+
+    const url = form.id
+      ? `http://localhost:5000/Activos/${form.id}`
+      : "http://localhost:5000/Activos";
+    const method = form.id ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
 
-    if (!res.ok) return alert("Error al crear");
+    if (!res.ok) return alert("Error al guardar");
 
-    fetchDatos();
-    setForm({ nombreActivo: "", ubicacion: "", estado: "Activo" });
+    // Actualizar la lista
+    const nueva = await fetch("http://localhost:5000/Activos").then((r) => r.json());
+    setDatos(nueva);
     setMostrarForm(false);
   };
 
-  const eliminar = async (id) => {
-    if (!window.confirm("¿Estás seguro de eliminar este activo?")) return;
+  // Eliminar activo
+  const borrar = async (id) => {
+    if (!window.confirm("Confirmar eliminar este activo")) return;
 
-    const res = await fetch(`http://localhost:5000/Activos/${id}`, {
-      method: "DELETE",
-    });
+    const res = await fetch(`http://localhost:5000/Activos/${id}`, { method: "DELETE" });
+    if (!res.ok) return alert("Error al borrar");
 
-    if (!res.ok) return alert("Error al eliminar");
-
-    fetchDatos();
+    const nueva = await fetch("http://localhost:5000/Activos").then((r) => r.json());
+    setDatos(nueva);
   };
 
   return (
     <>
       <h2 className="mb-3">Activos</h2>
-      <button
-        className="btn btn-primary mb-3"
-        onClick={() => setMostrarForm(true)}
-      >
+
+      <button className="btn btn-primary mb-3" onClick={nuevo}>
         Nuevo Activo
       </button>
 
       {mostrarForm && (
         <div className="card mb-3">
           <div className="card-body">
-            <h5>Crear Activo</h5>
+            <h5>{form.id ? "Editar Activo" : "Crear Activo"}</h5>
 
             <input
               className="form-control mb-2"
-              placeholder="Nombre"
+              placeholder="Nombre del Activo"
               value={form.nombreActivo}
-              onChange={(e) =>
-                setForm({ ...form, nombreActivo: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, nombreActivo: e.target.value })}
             />
 
             <input
               className="form-control mb-2"
-              placeholder="Ubicacion"
+              placeholder="Ubicación"
               value={form.ubicacion}
-              onChange={(e) =>
-                setForm({ ...form, ubicacion: e.target.value })
-              }
+              onChange={(e) => setForm({ ...form, ubicacion: e.target.value })}
             />
 
             <select
@@ -90,14 +100,11 @@ export default function Activos() {
               <option>Inactivo</option>
             </select>
 
-            <button className="btn btn-success btn-sm me-2" onClick={crear}>
+            <button className="btn btn-success btn-sm me-2" onClick={guardar}>
               Guardar
             </button>
 
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => setMostrarForm(false)}
-            >
+            <button className="btn btn-secondary btn-sm" onClick={() => setMostrarForm(false)}>
               Cancelar
             </button>
           </div>
@@ -107,11 +114,11 @@ export default function Activos() {
       <table className="table table-striped">
         <thead>
           <tr>
-            <th scope="col">ID</th>
-            <th scope="col">Nombre</th>
-            <th scope="col">Ubicacion</th>
-            <th scope="col">Estado</th>
-            <th scope="col">Acciones</th> {/* Nueva columna */}
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Ubicación</th>
+            <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
 
@@ -124,10 +131,17 @@ export default function Activos() {
               <td>{activo.estado}</td>
               <td>
                 <button
-                  className="btn btn-danger btn-sm"
-                  onClick={() => eliminar(activo.id)}
+                  className="btn btn-sm btn-outline-warning me-2"
+                  onClick={() => editar(activo)}
                 >
-                  Eliminar
+                  Editar
+                </button>
+
+                <button
+                  className="btn btn-sm btn-outline-danger"
+                  onClick={() => borrar(activo.id)}
+                >
+                  Borrar
                 </button>
               </td>
             </tr>
